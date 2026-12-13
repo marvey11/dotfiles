@@ -16,8 +16,9 @@ apt-get autopurge -y
 
 echo "==> Cleaning up residual package configuration files..."
 # Purges packages left in a 'rc' (remove/config-leftover) state
-if dpkg -l | grep -q '^rc'; then
-    dpkg --purge "$(dpkg -l | awk '/^rc/ {print $2}')"
+DPKG_OUTPUT=$(dpkg -l)
+if grep -q '^rc' <<< "${DPKG_OUTPUT}"; then
+    dpkg --purge "$(awk '/^rc/ {print $2}' <<< "${DPKG_OUTPUT}")"
 else
     echo "No leftover configurations found."
 fi
